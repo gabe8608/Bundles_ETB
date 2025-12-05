@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<!-- saved from url=(0117)file:///C:/Users/GerardoAugustoBaratt/OneDrive%20-%20ManpowerGroup%20Colombia/CARPETA/Escritorio/SOC%20corregido.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurador SOC Modular - ETB Cyber Defense</title>
+    <style>
+        :root {
+            /* Colores Cyber */
+            --bg-dark: #0f172a;
+            --primary-cyber: #00bcd4;
+            /* Cian llamativo */
+            --secondary-accent: #ff007b;
+            /* Rosa brillante para acción */
+            --card-bg: #1e293b;
+            --text-light: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-neon: #334155;
+            --feature-color: #3b82f6;
+            /* Azul para resaltar características */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* HEADER */
+        header {
+            text-align: center;
+            padding: 50px 20px;
+            background: linear-gradient(180deg, rgba(0, 188, 212, 0.1) 0%, transparent 100%);
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, var(--primary-cyber), var(--text-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .etb-tag {
+            font-size: 1.1rem;
+            color: var(--secondary-accent);
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* CONFIGURATOR LAYOUT */
+        .configurator-grid {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 900px) {
+            .configurator-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* BASE PACKAGE CARDS */
+        .base-selection h2 {
+            font-size: 2rem;
+            color: var(--primary-cyber);
+            border-bottom: 1px solid var(--border-neon);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+
+        .base-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .base-card {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-neon);
+            border-radius: 12px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            text-align: center;
+            min-height: 350px;
+            /* Altura mínima para alinear las tarjetas */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .base-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        input[type="radio"]:checked+.base-card {
+            border-color: var(--primary-cyber);
+            background: linear-gradient(145deg, #1e293b, #151d28);
+            box-shadow: 0 0 20px rgba(0, 188, 212, 0.4);
+        }
+
+        .base-card strong {
+            display: block;
+            font-size: 1.5rem;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .base-card .tag {
+            font-size: 0.8rem;
+            color: var(--secondary-accent);
+            font-weight: bold;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .base-card .check-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1.5rem;
+            color: var(--primary-cyber);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        input[type="radio"]:checked+.base-card .check-icon {
+            opacity: 1;
+        }
+
+        /* LISTA DE SERVICIOS BASE */
+        .base-features-title {
+            color: var(--feature-color);
+            font-size: 0.95rem;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-neon);
+        }
+
+        .base-features {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+            margin-top: 0;
+            flex-grow: 1;
+        }
+
+        .base-features li {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: flex-start;
+            color: var(--text-muted);
+        }
+
+        .base-features li::before {
+            content: '➤';
+            color: var(--feature-color);
+            font-weight: bold;
+            margin-right: 8px;
+            font-size: 0.8rem;
+        }
+
+
+        /* ADD-ONS SELECTION */
+        .addon-selection h2 {
+            font-size: 1.8rem;
+            color: var(--secondary-accent);
+            border-bottom: 1px solid var(--border-neon);
+            padding-bottom: 10px;
+            margin-top: 40px;
+            margin-bottom: 25px;
+        }
+
+        .addon-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .addon-item {
+            display: flex;
+            align-items: center;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            padding: 15px 20px;
+            transition: background-color 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .addon-item:hover {
+            border-color: var(--border-neon);
+        }
+
+        .addon-item label {
+            flex-grow: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .addon-item .addon-icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+            color: var(--primary-cyber);
+        }
+
+        .addon-info strong {
+            display: block;
+            font-size: 1.1rem;
+            color: var(--text-light);
+        }
+
+        .addon-info span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* TOGGLE SWITCH (Estilo más atractivo que un checkbox) */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 45px;
+            height: 25px;
+            margin-left: 20px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border-neon);
+            transition: .4s;
+            border-radius: 25px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 3.5px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--secondary-accent);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(20px);
+        }
+
+        /* QUOTE PANEL (Sticky) */
+        .quote-panel {
+            background-color: #1a2035;
+            padding: 30px;
+            border-radius: 12px;
+            border: 2px solid var(--primary-cyber);
+            box-shadow: 0 0 25px rgba(0, 188, 212, 0.2);
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+
+        .quote-panel h3 {
+            color: var(--secondary-accent);
+            margin-top: 0;
+            border-bottom: 1px solid var(--border-neon);
+            padding-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .quote-details {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 30px;
+        }
+
+        .quote-details li {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 0.95rem;
+            border-bottom: 1px dotted rgba(255, 255, 255, 0.1);
+        }
+
+        .quote-details li:last-child {
+            border-bottom: none;
+        }
+
+        .total-section {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 15px;
+            border-top: 2px solid var(--primary-cyber);
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: var(--primary-cyber);
+        }
+
+        .button-cta {
+            background-color: var(--secondary-accent);
+            color: var(--bg-dark);
+            padding: 15px 20px;
+            text-align: center;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            border: none;
+            width: 100%;
+            font-size: 1.1rem;
+        }
+
+        .button-cta:hover {
+            background-color: #ff3399;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="etb-tag">ETB | CONFIGURADOR DE CIBERSEGURIDAD</div>
+        <h1>Diseñe su SOC a la Medida</h1>
+        <p>Una solución modular para proteger su negocio de las amenazas de hoy y del futuro.</p>
+    </header>
+
+    <div class="container">
+        <form id="quoteForm">
+            <div class="configurator-grid">
+
+                <div class="selections-panel">
+
+                    <div class="base-selection">
+                        <h2>1. Elija su Nivel de Defensa Base</h2>
+
+                        <div class="base-cards-grid">
+
+                            <label>
+                                <input type="radio" name="base_package" value="vigia" checked="" onchange="calculateQuote()">
+                                <div class="base-card">
+                                    <span class="check-icon">✓</span>
+                                    <strong>VIGÍA Esencial 👁️</strong>
+                                    <span class="tag">Para PYMES y Cumplimiento Inicial</span>
+
+                                    <p style="font-size:0.9rem; color:var(--text-muted);">Foco en Detección Rápida y
+                                        Triage. Cobertura 6x8.</p>
+
+                                    <h4 class="base-features-title">SERVICIOS CORE INCLUIDOS:</h4>
+                                    <ul class="base-features">
+                                        <li>Correlación de Eventos Base</li>
+                                        <li>Gestión de Incidentes (Triage L1)</li>
+                                        <li>Generación de Alarmas (Básicas)</li>
+                                        <li>Casos de Uso Base (Riesgos Comunes)</li>
+                                        <li>Disponibilidad 6x8 (Lunes a Sábado, 8 horas)</li>
+                                    </ul>
+                                </div>
+                            </label>
+
+                            <label>
+                                <input type="radio" name="base_package" value="centinela" onchange="calculateQuote()">
+                                <div class="base-card">
+                                    <span class="check-icon">✓</span>
+                                    <strong>CENTINELA Proactivo 🛡️</strong>
+                                    <span class="tag">Para Madurez y Continuidad 24/7</span>
+
+                                    <p style="font-size:0.9rem; color:var(--text-muted);">Foco en Resiliencia y
+                                        Proactividad. Cobertura 7x24.</p>
+
+                                    <h4 class="base-features-title">SERVICIOS CORE INCLUIDOS:</h4>
+                                    <ul class="base-features">
+                                        <li>Todo VIGÍA Esencial</li>
+                                        <li>Gestión de Incidentes L2 (Investigación)</li>
+                                        <li>Inteligencia de Amenazas Completa (Contexto Sectorial)</li>
+                                        <li>Disponibilidad 7x24 (Horario Crítico)</li>
+                                        <li>Soporte Multi-Nube (AWS, Azure, GCP, etc.)</li>
+                                    </ul>
+                                </div>
+                            </label>
+
+                            <label>
+                                <input type="radio" name="base_package" value="fortaleza" onchange="calculateQuote()">
+                                <div class="base-card">
+                                    <span class="check-icon">✓</span>
+                                    <strong>FORTALEZA Élite 🏰</strong>
+                                    <span class="tag">Para Resiliencia Corporativa Total</span>
+
+                                    <p style="font-size:0.9rem; color:var(--text-muted);">Máxima contención y
+                                        capacidad legal. Cobertura 7x24.</p>
+
+                                    <h4 class="base-features-title">SERVICIOS CORE INCLUIDOS:</h4>
+                                    <ul class="base-features">
+                                        <li>Todo CENTINELA Proactivo</li>
+                                        <li>Retainer Forense L1 (Preparación para litigio)</li>
+                                        <li>Casos de Uso Personalizados (Altamente técnicos)</li>
+                                        <li>Monitoreo Avanzado (Detección de comportamientos sigilosos)</li>
+                                        <li>Reporte Estratégico (Análisis de Tendencias C-Level)</li>
+                                    </ul>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="addon-selection">
+                        <h2>2. Personalice con Servicios Modulares (Add-ons)</h2>
+                        <p style="color:var(--text-muted); margin-top:-10px;">Active los módulos que incrementarán su
+                            madurez de seguridad (ASR).</p>
+
+                        <ul class="addon-list">
+
+                            <li class="addon-item">
+                                <label for="addon_vulnerabilidades">
+                                    <span class="addon-icon">🔍</span>
+                                    <div class="addon-info">
+                                        <strong>Gestión de Vulnerabilidades</strong>
+                                        <span>Identificación y priorización de riesgos en su infraestructura (Nessus,
+                                            Rapid7).</span>
+                                    </div>
+                                </label>
+                                <label class="switch">
+                                    <input type="checkbox" id="addon_vulnerabilidades" onchange="calculateQuote()">
+                                    <span class="slider"></span>
+                                </label>
+                            </li>
+
+                            <li class="addon-item">
+                                <label for="addon_hacking">
+                                    <span class="addon-icon">⚔️</span>
+                                    <div class="addon-info">
+                                        <strong>Ethical Hacking (Pruebas de Resistencia)</strong>
+                                        <span>Simulación de ataque real (Caja Negra, Blanca o Gris).</span>
+                                    </div>
+                                </label>
+                                <label class="switch">
+                                    <input type="checkbox" id="addon_hacking" onchange="calculateQuote()">
+                                    <span class="slider"></span>
+                                </label>
+                            </li>
+
+                            <li class="addon-item">
+                                <label for="addon_sensibilizacion">
+                                    <span class="addon-icon">👥</span>
+                                    <div class="addon-info">
+                                        <strong>Human Firewall</strong>
+                                        <span>Entrenamiento de empleados y campañas de Phishing simulado.</span>
+                                    </div>
+                                </label>
+                                <label class="switch">
+                                    <input type="checkbox" id="addon_sensibilizacion" onchange="calculateQuote()">
+                                    <span class="slider"></span>
+                                </label>
+                            </li>
+
+                            <li class="addon-item">
+                                <label for="addon_marca">
+                                    <span class="addon-icon">🌐</span>
+                                    <div class="addon-info">
+                                        <strong>Monitoreo de Marca y Dark Web</strong>
+                                        <span>Protección reputacional: Detección de fugas de datos y suplantación
+                                            externa.</span>
+                                    </div>
+                                </label>
+                                <label class="switch">
+                                    <input type="checkbox" id="addon_marca" onchange="calculateQuote()">
+                                    <span class="slider"></span>
+                                </label>
+                            </li>
+
+                            <li class="addon-item">
+                                <label for="addon_inteligencia">
+                                    <span class="addon-icon">🧠</span>
+                                    <div class="addon-info">
+                                        <strong>Inteligencia de Amenazas IA (FULL)</strong>
+                                        <span>Capas avanzadas de detección con plataformas como Darktrace y Lumu.</span>
+                                    </div>
+                                </label>
+                                <label class="switch">
+                                    <input type="checkbox" id="addon_inteligencia" onchange="calculateQuote()">
+                                    <span class="slider"></span>
+                                </label>
+                            </li>
+
+                            <li class="addon-item">
+                                <label for="addon_forense">
+                                    <span class="addon-icon">🔬</span>
+                                    <div class="addon-info">
+                                        <strong>Análisis Forense</strong>
+                                        <span>Retainer y capacidad para investigación de causa raíz
+                                            (post-incidente).</span>
+                                    </div>
+                                </label>
+                                <label class="switch">
+                                    <input type="checkbox" id="addon_forense" onchange="calculateQuote()">
+                                    <span class="slider"></span>
+                                </label>
+                            </li>
+
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="quote-panel">
+                    <h3>Resumen de Inversión Mensual</h3>
+
+                    <ul class="quote-details">
+                        <li>
+                            <span>Paquete Base (<span id="base_name_quote">VIGÍA Esencial</span>)</span>
+                            <span id="base_price_quote">$&nbsp;3.000.000</span>
+                        </li>
+                    </ul>
+
+                    <div id="addon_details"></div>
+
+                    <div class="total-section">
+                        <span>TOTAL ESTIMADO</span>
+                        <span id="total_price_quote">$&nbsp;3.000.000</span>
+                    </div>
+
+                    <button type="button" class="button-cta" onclick="alert(&#39;¡Solicitud de Propuesta enviada! Un experto ETB se contactará para confirmar el diseño y precio final.&#39;)">
+                        Solicitar Propuesta Personalizada
+                    </button>
+
+                    <p class="disclaimer">
+                        Los valores presentados son una estimación base y están sujetos a la infraestructura real,
+                        volumen de logs y política comercial de ETB.
+                    </p>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // *** VALORES DE REFERENCIA PARA POLÍTICA COMERCIAL ETB (CONFIDENCIAL) ***
+        // ESTOS VALORES SON SOLO EJEMPLOS Y DEBEN SER AJUSTADOS
+        const BASE_PRICES = {
+            'vigia': { name: 'VIGÍA Esencial', price: 3000000 },
+            'centinela': { name: 'CENTINELA Proactivo', price: 5000000 },
+            'fortaleza': { name: 'FORTALEZA Élite', price: 7000000 }
+        };
+
+        const ADDON_PRICES = {
+            'addon_vulnerabilidades': { name: 'Gestión de Vulnerabilidades', price: 1500000 },
+            'addon_hacking': { name: 'Ethical Hacking (Base)', price: 1000000 },
+            'addon_sensibilizacion': { name: 'Human Firewall', price: 800000 },
+            'addon_marca': { name: 'Monitoreo de Marca', price: 1200000 },
+            'addon_inteligencia': { name: 'Inteligencia de Amenazas FULL', price: 2000000 },
+            'addon_forense': { name: 'Análisis Forense', price: 1800000 }
+        };
+
+        // Función de formato a pesos colombianos (COP)
+        function formatCOP(number) {
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 0
+            }).format(number);
+        }
+
+        // FUNCIÓN PRINCIPAL DE CÁLCULO
+        function calculateQuote() {
+            let total = 0;
+            const addonDetailsDiv = document.getElementById('addon_details');
+
+            // 1. Obtener Paquete Base Seleccionado
+            const basePackageRadio = document.querySelector('input[name="base_package"]:checked');
+            const baseKey = basePackageRadio ? basePackageRadio.value : 'vigia';
+            const basePackage = BASE_PRICES[baseKey];
+
+            // 1.1. Asignar precio y nombre base
+            total += basePackage.price;
+            document.getElementById('base_name_quote').textContent = basePackage.name;
+            document.getElementById('base_price_quote').textContent = formatCOP(basePackage.price);
+
+            // 2. Sumar Add-ons Seleccionados
+            let addonHtml = '<ul class="quote-details">';
+            let addonsCount = 0;
+
+            for (const key in ADDON_PRICES) {
+                const checkbox = document.getElementById(key);
+                // Si el checkbox está marcado O si el servicio es considerado base en un nivel superior, se lista (pero sin sumar el precio si ya está incluido en la base)
+                if (checkbox && checkbox.checked) {
+                    const addon = ADDON_PRICES[key];
+                    total += addon.price;
+
+                    // Agregar detalle al listado de cotización
+                    addonHtml += `<li><span>+ ${addon.name}</span><span>${formatCOP(addon.price)}</span></li>`;
+                    addonsCount++;
+                }
+            }
+            addonHtml += '</ul>';
+
+            if (addonsCount > 0) {
+                addonDetailsDiv.innerHTML = '<h4>Servicios Adicionales:</h4>' + addonHtml;
+            } else {
+                addonDetailsDiv.innerHTML = ''; // Limpiar si no hay addons
+            }
+
+
+            // 3. Actualizar Total
+            document.getElementById('total_price_quote').textContent = formatCOP(total);
+        }
+
+        // Inicializar el cálculo al cargar la página
+        window.onload = calculateQuote;
+    </script>
+
+
+</body></html>

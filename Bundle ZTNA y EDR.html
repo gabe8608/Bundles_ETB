@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paquetes de Ciberseguridad ETB Fortinet</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuración de la fuente Inter -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117;
+            /* Fondo oscuro similar a un dashboard */
+        }
+
+        .slide-card {
+            min-height: 450px;
+            transition: transform 0.5s ease-in-out, opacity 0.5s ease-in-out;
+            backface-visibility: hidden;
+            /* Evita parpadeos */
+        }
+
+        .feature-icon {
+            /* Color distintivo de ETB o seguridad (azul o verde) */
+            color: #4CAF50;
+        }
+
+        /* Clase para el efecto de resplandor en el título (Glow) */
+        .title-glow {
+            text-shadow: 0 0 5px #34D399, 0 0 10px #10B981;
+            /* Sombra de texto verde */
+            transition: text-shadow 0.3s ease-in-out;
+        }
+
+        /* Efecto de iluminación en los botones de navegación */
+        #prev-btn:hover,
+        #next-btn:hover {
+            box-shadow: 0 0 15px #10B981, 0 0 25px #34D399;
+            /* Sombra exterior verde brillante */
+            background-color: #059669;
+            /* Verde oscuro al pasar el ratón */
+        }
+
+        /* Efecto de iluminación en los dots activos */
+        .dot-active {
+            box-shadow: 0 0 8px #10B981, 0 0 15px #34D399;
+            /* Sombra exterior verde brillante para el dot activo */
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen p-4 sm:p-8">
+
+    <!-- Contenedor Principal del Slider -->
+    <div id="slider-container" class="w-full max-w-4xl bg-gray-800 rounded-2xl shadow-2xl p-6 relative overflow-hidden">
+
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-white mb-2 text-center">
+            Soluciones de Ciberseguridad Fortinet
+        </h1>
+        <p class="text-lg text-gray-400 mb-8 text-center">
+            Elige el paquete que mejor protege tu negocio, con gestión delegada por ETB.
+        </p>
+
+        <!-- Contenedor de las Tarjetas (Slides) -->
+        <div id="slides-wrapper" class="flex transition-transform duration-500 ease-in-out">
+            <!-- Las tarjetas se insertarán aquí por JavaScript -->
+        </div>
+
+        <!-- Controles de Navegación (Flechas) -->
+        <button id="prev-btn"
+            class="absolute top-1/2 left-0 transform -translate-y-1/2 ml-2 p-3 bg-gray-700 text-white rounded-full shadow-lg hover:bg-green-600 transition duration-300 z-10 hidden sm:block">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+        </button>
+        <button id="next-btn"
+            class="absolute top-1/2 right-0 transform -translate-y-1/2 mr-2 p-3 bg-gray-700 text-white rounded-full shadow-lg hover:bg-green-600 transition duration-300 z-10 hidden sm:block">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+        </button>
+
+        <!-- Indicadores de Posición (Dots) -->
+        <div id="dots-container" class="flex justify-center mt-6 space-x-2">
+            <!-- Los indicadores se insertarán aquí por JavaScript -->
+        </div>
+
+    </div>
+
+    <script>
+        // Definición de los 4 paquetes comerciales basados en el análisis del documento
+        // y las tecnologías clave del ecosistema Fortinet, enfocados en el servicio gestionado por ETB.
+        const paquetes = [
+            {
+                name: "SecureConnect",
+                tagline: "Protección Esencial y Conectividad Segura para MIPYMES.",
+                color: "border-blue-500",
+                features: [
+                    "EPP (Endpoint Protection Platform) Básico",
+                    "ZTNA Básico (Acceso Cero Confianza para 10 usuarios)",
+                    "Portal de Gestión (Configuraciones iniciales)",
+                    "Soporte Nivel 1 y 2 por ETB (Horario laboral)",
+                    "Prevención de Malware y Ransomware",
+                ],
+                recommendedFor: "Pequeñas empresas y startups."
+            },
+            {
+                name: "ProShield",
+                tagline: "Detección Avanzada y Respuesta en el Endpoint Empresarial.",
+                color: "border-yellow-500",
+                features: [
+                    "EPP y EDR (Detección y Respuesta Avanzada)",
+                    "ZTNA Estándar (Acceso adaptativo para 50 usuarios)",
+                    "ATP (Advanced Threat Protection) Básico",
+                    "Monitoreo 24/7 de la Plataforma",
+                    "Reportes Mensuales de Actividad y Tráfico",
+                ],
+                recommendedFor: "Empresas medianas con alta criticidad."
+            },
+            {
+                name: "DefenseMax",
+                tagline: "Seguridad Unificada SASE y Gestión Proactiva Total.",
+                color: "border-orange-500",
+                features: [
+                    "Suite Completa de EPP, EDR y ATP",
+                    "ZTNA Avanzado (Ilimitado y basado en contexto)",
+                    "SASE Básico (Gateway Seguro en la Nube)",
+                    "Portal de Gestión (Cambios ilimitados según ANS/SLA)",
+                    "Análisis Dinámico (Sandboxing) de Amenazas",
+                    "Reportes Trimestrales de Cumplimiento",
+                ],
+                recommendedFor: "Grandes corporaciones y entornos complejos."
+            },
+            {
+                name: "FortiGuard Elite",
+                tagline: "Ciberseguridad Total. Máxima Protección con Inteligencia Global.",
+                color: "border-red-600",
+                features: [
+                    "Todas las tecnologías con alcance premium (EPP/EDR/ATP)",
+                    "SASE Total (Incluye CASB y SWG)",
+                    "Gestión Delegada Total 24/7/365 por ETB",
+                    "Monitoreo Proactivo y Análisis de Incidentes de Seguridad",
+                    "Reportes Ejecutivos Personalizados y Consultoría",
+                ],
+                recommendedFor: "Sector gobierno y empresas con alta regulación."
+            }
+        ];
+
+        let currentIndex = 0;
+        const slidesWrapper = document.getElementById('slides-wrapper');
+        const dotsContainer = document.getElementById('dots-container');
+        const totalSlides = paquetes.length;
+
+        /**
+         * Inicializa el slider: crea las tarjetas y los puntos de navegación.
+         */
+        function initializeSlider() {
+            paquetes.forEach((paquete, index) => {
+                // 1. Crear la Tarjeta (Slide)
+                const card = document.createElement('div');
+                card.className = `slide-card flex-shrink-0 w-full p-8 transition duration-500 transform ${paquete.color} border-t-8 rounded-xl bg-gray-900 shadow-xl`;
+                card.style.width = '100%'; // Asegura que ocupe el ancho completo del contenedor
+                card.id = `slide-${index}`;
+                card.innerHTML = `
+                    <div class="flex flex-col h-full">
+                        <!-- Aplicación de la clase title-glow para el efecto de resplandor -->
+                        <h2 class="text-3xl font-bold text-white mb-2 text-center title-glow">${paquete.name}</h2>
+                        <p class="text-md text-green-400 mb-6 text-center italic">${paquete.tagline}</p>
+                        
+                        <div class="flex-grow">
+                            <ul class="space-y-3 text-gray-300">
+                                ${paquete.features.map(feature => `
+                                    <li class="flex items-start">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 feature-icon flex-shrink-0 mt-1 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <span>${feature}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                        
+                        <div class="mt-8 pt-4 border-t border-gray-700">
+                            <p class="text-sm text-gray-500 font-medium">Recomendado para:</p>
+                            <p class="text-lg font-semibold text-white">${paquete.recommendedFor}</p>
+                        </div>
+                    </div>
+                `;
+                slidesWrapper.appendChild(card);
+
+                // 2. Crear el Punto de Navegación (Dot)
+                const dot = document.createElement('button');
+                dot.className = 'w-3 h-3 bg-gray-600 rounded-full hover:bg-green-500 transition duration-300';
+                dot.setAttribute('aria-label', `Ir a paquete ${paquete.name}`);
+                dot.addEventListener('click', () => goToSlide(index));
+                dotsContainer.appendChild(dot);
+            });
+            updateSlider(); // Muestra el primer slide al inicio
+        }
+
+        /**
+         * Actualiza la posición de las tarjetas y el estado de los puntos de navegación.
+         */
+        function updateSlider() {
+            // Mueve el contenedor para mostrar el slide actual
+            slidesWrapper.style.transform = `translateX(-${currentIndex * 100}%)`;
+
+            // Actualiza la clase activa del punto de navegación
+            Array.from(dotsContainer.children).forEach((dot, index) => {
+                // Elimina y añade la clase de iluminación del dot
+                dot.classList.remove('bg-green-500', 'dot-active');
+                dot.classList.add('bg-gray-600');
+
+                if (index === currentIndex) {
+                    dot.classList.add('bg-green-500', 'dot-active');
+                    dot.classList.remove('bg-gray-600');
+                }
+            });
+        }
+
+        /**
+         * Navega al siguiente slide.
+         */
+        function nextSlide() {
+            currentIndex = (currentIndex + 1) % totalSlides;
+            updateSlider();
+        }
+
+        /**
+         * Navega al slide anterior.
+         */
+        function prevSlide() {
+            currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
+            updateSlider();
+        }
+
+        /**
+         * Navega a un slide específico.
+         * @param {number} index - El índice del slide al que navegar.
+         */
+        function goToSlide(index) {
+            currentIndex = index;
+            updateSlider();
+        }
+
+        // Asignar Event Listeners a los botones
+        document.getElementById('next-btn').addEventListener('click', nextSlide);
+        document.getElementById('prev-btn').addEventListener('click', prevSlide);
+
+        // Inicializar el slider cuando el DOM esté cargado
+        document.addEventListener('DOMContentLoaded', initializeSlider);
+
+    </script>
+</body>
+
+</html>

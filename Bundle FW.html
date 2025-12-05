@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bundle Cotizador SOC - FW ETB</title>
+    <!-- Incluir Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Usamos una fuente moderna -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Variables de Color ETB */
+        :root {
+            --etb-blue: #0033A0;
+            /* Azul principal */
+            --etb-light: #009CDE;
+            /* Azul claro/secundario */
+            --etb-gray: #f4f4f4;
+            /* Fondo de la página */
+            --text-dark: #333;
+            /* Texto principal */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Usando Inter para un look moderno */
+            margin: 0;
+            padding: 20px;
+            background-color: var(--etb-gray);
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        header {
+            border-bottom: 3px solid var(--etb-light);
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--etb-blue);
+            margin: 0;
+            font-size: 2.5em;
+        }
+
+        h3 {
+            color: var(--etb-light);
+            margin-top: 5px;
+            font-size: 1.2em;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        /* Panel de Control */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            background: #eef5ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            align-items: end;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--etb-blue);
+        }
+
+        select,
+        input[type="number"] {
+            padding: 10px;
+            border: 2px solid var(--etb-light);
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: white;
+            transition: border-color 0.3s;
+        }
+
+        button {
+            background: linear-gradient(90deg, var(--etb-blue) 0%, #0056b3 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: opacity 0.3s, transform 0.1s;
+            margin-top: 23px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        /* Grid de Gráficas */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* KPI Card con Gradiente - Ajustado para 2 elementos */
+        .kpi-card {
+            grid-column: span 2;
+            display: flex;
+            justify-content: space-around;
+            background: linear-gradient(90deg, var(--etb-blue) 0%, var(--etb-light) 100%);
+            color: white;
+            padding: 30px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .kpi-item {
+            text-align: center;
+            /* Dividir el espacio equitativamente entre los 2 elementos restantes */
+            flex-grow: 1;
+            padding: 0 20px;
+        }
+
+        /* Separador vertical para el elemento del medio */
+        #totalMensual-kpi {
+            border-right: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .kpi-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .kpi-label {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        /* Estilos para la Tabla de Características */
+        #caracteristicas-section {
+            grid-column: span 2;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 2px solid var(--etb-light);
+        }
+
+        #caracteristicas-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 15px;
+        }
+
+        #caracteristicas-table th,
+        #caracteristicas-table td {
+            text-align: left;
+            padding: 14px;
+            border-bottom: 1px solid #eee;
+        }
+
+        #caracteristicas-table th {
+            background-color: var(--etb-blue);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* Estilo para la notificación (reemplazo de alert()) */
+        #notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--etb-light);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s;
+            font-weight: bold;
+        }
+
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-card {
+                flex-direction: column;
+                gap: 20px;
+                padding: 20px 10px;
+            }
+
+            .kpi-item {
+                border-right: none !important;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+                padding-bottom: 10px;
+            }
+
+            .kpi-item:last-child {
+                border-bottom: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>SOC- FW INGENIERÍA</h1>
+            <p style="color: var(--text-dark); margin: 0; font-size: 1.1em;">Basado en modelos: PYME, MEDIANA, GRANDE
+            </p>
+        </header>
+
+        <!-- Controles de Ingreso de Datos -->
+        <div class="controls">
+            <div class="input-group">
+                <label for="segmento">Seleccionar Segmento:</label>
+                <select id="segmento" onchange="updateDashboard()">
+                    <option value="pyme">PYME (Esencial)</option>
+                    <option value="mediana">MEDIANA (Avanzado)</option>
+                    <option value="grande">GRANDE (Corporativo)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="sedes">Número de Sedes (FWs):</label>
+                <input type="number" id="sedes" value="1" min="1" max="50" onchange="updateDashboard()">
+            </div>
+            <div class="input-group">
+                <label for="meses">Plazo (Meses):</label>
+                <input type="number" id="meses" value="12" min="12" max="60" step="12" onchange="updateDashboard()">
+            </div>
+            <div class="input-group">
+                <button onclick="randomizeData()">Simular Recálculo</button>
+            </div>
+        </div>
+
+        <!-- KPIs Principales -->
+        <div class="dashboard-grid">
+            <div class="card kpi-card">
+                <!-- KPI 1: Fee Mensual Estimado -->
+                <div class="kpi-item" id="totalMensual-kpi">
+                    <div class="kpi-value" id="totalMensual">$0</div>
+                    <div class="kpi-label">Fee Mensual Estimado (COP)</div>
+                </div>
+
+                <!-- KPI 2: Nivel de SLA -->
+                <div class="kpi-item">
+                    <div class="kpi-value" id="nivelSLA">--</div>
+                    <div class="kpi-label">Nivel de SLA</div>
+                </div>
+            </div>
+
+            <!-- Tabla de Características (Expande 2 columnas) -->
+            <div class="card" id="caracteristicas-section">
+                <h3 id="caracteristicas-title" style="text-align: left; color: var(--etb-blue);">Características del
+                    Plan
+                    Seleccionado</h3>
+                <table id="caracteristicas-table">
+                    <thead>
+                        <tr>
+                            <th>Componente</th>
+                            <th>Nivel de Servicio</th>
+                        </tr>
+                    </thead>
+                    <tbody id="caracteristicas-body">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Gráfica 1: Distribución de Costos -->
+            <div class="card">
+                <h3>Distribución de Costos Mensuales</h3>
+                <canvas id="costChart"></canvas>
+            </div>
+
+            <!-- Gráfica 2: Cobertura de Seguridad (Radar) -->
+            <div class="card">
+                <h3>Nivel de Madurez de Seguridad</h3>
+                <canvas id="radarChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación para reemplazar alert() -->
+    <div id="notification"></div>
+
+    <script>
+        // --- DATOS BASE (Simulados para el ejemplo) ---
+        const dataModel = {
+            pyme: {
+                basePrice: 800000,
+                sla: "Estándar (8x5)",
+                features: [60, 40, 30, 20, 80], // Radar: Prevención, Detección, Respuesta, Threat Intel, Disponibilidad
+                characteristics: [
+                    ["Firewall (FW)", "Gestionado (UTM Básico), Sin Alta Disponibilidad (HA)."],
+                    ["Alcance del SOC", "Monitoreo 8x5 (Solo horario de oficina)."],
+                    ["Reportes", "Mensual (Automático)."],
+                    ["Servicios Básicos", "Filtrado Web y Control de Aplicaciones básico."],
+                ]
+            },
+            mediana: {
+                basePrice: 2500000,
+                sla: "Plata (24/7)",
+                features: [85, 70, 60, 50, 90],
+                characteristics: [
+                    ["Firewall (FW)", "Next-Generation Firewall (NGFW) con HA (Alta Disponibilidad)."],
+                    ["Alcance del SOC", "Monitoreo y Respuesta 24/7."],
+                    ["Reportes", "Semanal (Ejecutivo)."],
+                    ["Servicios Avanzados", "Inspección Profunda de Paquetes (DPI), Correlación de Eventos (SIEM)."],
+                ]
+            },
+            grande: {
+                basePrice: 8000000,
+                sla: "Oro (Dedicado)",
+                features: [95, 90, 95, 90, 100],
+                characteristics: [
+                    ["Firewall (FW)", "Cluster de Firewalls Dedicados + Web Application Firewall (WAF)."],
+                    ["Alcance del SOC", "SOC Dedicado, Análisis Forense y Threat Hunting Avanzado."],
+                    ["Reportes", "Dashboard en Tiempo Real + Comité Mensual."],
+                    ["Servicios Premium", "Gestión de Vulnerabilidades y Pentesting recurrente."],
+                ]
+            }
+        };
+
+        // Variables globales de las gráficas
+        let costChartInstance = null;
+        let radarChartInstance = null;
+
+        // Función de Formato Moneda (COP)
+        const formatter = new Intl.NumberFormat('es-CO', {
+            style: 'currency',
+            currency: 'COP',
+            minimumFractionDigits: 0
+        });
+
+        // Colores para Chart.js
+        const etbColors = {
+            blue: '#0033A0',
+            light: '#009CDE'
+        };
+
+        // --- FUNCIONES DE ACTUALIZACIÓN ---
+
+        function updateCharacteristicsTable(characteristics, title) {
+            const tableBody = document.getElementById('caracteristicas-body');
+            document.getElementById('caracteristicas-title').innerText = `Características del Plan ${title}`;
+            tableBody.innerHTML = ''; // Limpiar contenido anterior
+
+            characteristics.forEach(([service, detail]) => {
+                const row = tableBody.insertRow();
+                const cell1 = row.insertCell(0);
+                const cell2 = row.insertCell(1);
+                cell1.innerHTML = `<strong>${service}</strong>`;
+                cell2.textContent = detail;
+            });
+        }
+
+        function updateDashboard() {
+            const segmento = document.getElementById('segmento').value;
+            // Aseguramos que los valores sean numéricos y tienen un fallback
+            const sedes = parseInt(document.getElementById('sedes').value) || 1;
+            const meses = parseInt(document.getElementById('meses').value) || 12;
+
+            const model = dataModel[segmento];
+            const segmentLabel = document.getElementById('segmento').options[document.getElementById('segmento').selectedIndex].text;
+
+            // Cálculos Simulados (se mantienen EXACTOS a los que proporcionaste, quitando contratoTotal)
+            // Nota: Se elimina el multiplicador 'fwMultiplier' ya que no se usaba en los cálculos de costos originales.
+            // Se mantiene la lógica de cálculo proporcionada en el request original:
+            const costoFW = (model.basePrice * 0.4) * sedes;
+            const costoSOC = (model.basePrice * 0.6) + (sedes * 100000);
+
+            const mensualTotal = costoFW + costoSOC;
+            // contratoTotal eliminado
+
+            // Actualizar KPIs Texto
+            document.getElementById('totalMensual').innerText = formatter.format(mensualTotal);
+            // totalContrato eliminado
+            document.getElementById('nivelSLA').innerText = model.sla;
+
+            // 1. Actualizar Tabla de Características
+            updateCharacteristicsTable(model.characteristics, segmentLabel);
+
+            // 2. Actualizar Gráficas
+            updateCharts(segmento, costoFW, costoSOC, model.features, segmentLabel);
+        }
+
+        function updateCharts(segmento, fw, soc, features, segmentLabel) {
+            const ctxCost = document.getElementById('costChart').getContext('2d');
+            const ctxRadar = document.getElementById('radarChart').getContext('2d');
+
+            // --- Lógica de Niveles de Madurez (Severidad) para el Radar ---
+            let chartColor;
+            let chartFill;
+
+            if (segmento === 'grande') {
+                // Mayor Madurez / Menor Exposición (Azul Intenso)
+                chartColor = etbColors.blue;
+                chartFill = 'rgba(0, 51, 160, 0.4)';
+            } else if (segmento === 'mediana') {
+                // Madurez Media / Exposición Media (Azul Estándar)
+                chartColor = '#0056b3';
+                chartFill = 'rgba(0, 86, 179, 0.25)';
+            } else {
+                // Madurez Básica / Mayor Exposición (Azul Claro)
+                chartColor = etbColors.light;
+                chartFill = 'rgba(0, 156, 222, 0.15)';
+            }
+
+            // 1. Gráfica de Donut (Costos)
+            if (costChartInstance) costChartInstance.destroy();
+
+            costChartInstance = new Chart(ctxCost, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Infraestructura (FW/HW)', 'Servicios Gestionados (SOC)'],
+                    datasets: [{
+                        data: [fw, soc],
+                        backgroundColor: [etbColors.light, etbColors.blue],
+                        hoverOffset: 8,
+                        borderColor: 'white',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '65%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    // Formato de moneda para el tooltip
+                                    return `${label}: ${formatter.format(value)}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Gráfica de Radar (Capacidades)
+            if (radarChartInstance) radarChartInstance.destroy();
+
+            radarChartInstance = new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: [
+                        '1. Prevención',
+                        '2. Detección',
+                        '3. Respuesta',
+                        '4. Threat Intel',
+                        '5. Disponibilidad'
+                    ],
+                    datasets: [{
+                        label: 'Nivel de Madurez: ' + segmentLabel,
+                        data: features,
+                        fill: true,
+                        backgroundColor: chartFill, // Color de relleno dinámico
+                        borderColor: chartColor, // Color de borde dinámico
+                        pointBackgroundColor: etbColors.light,
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: chartColor
+                    }]
+                },
+                options: {
+                    animation: {
+                        duration: 1000
+                    },
+                    elements: {
+                        line: {
+                            borderWidth: 3
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100, // Escala de 0 a 100 para indicar Nivel de Madurez/Cobertura
+                            ticks: {
+                                display: false // Oculta los ticks de valor
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                boxWidth: 10
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Función para simular recálculo (reemplaza alert())
+        function randomizeData() {
+            updateDashboard();
+            const notification = document.getElementById('notification');
+            notification.textContent = "Cálculo actualizado con parámetros seleccionados.";
+            notification.style.display = 'block';
+
+            // Usamos setTimeout para el control de la animación de fade
+            setTimeout(() => {
+                notification.style.opacity = '1';
+            }, 10);
+
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.style.display = 'none', 500); // Oculta después de la transición de fade
+            }, 3000); // Muestra por 3 segundos
+        }
+
+        // Inicializar al cargar
+        window.onload = updateDashboard;
+
+    </script>
+
+</body>
+
+</html>

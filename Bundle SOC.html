@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETB SOC: Propuesta de Valor Integral</title>
+    <style>
+        /* --- ESTILOS VISUALES --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f9;
+            color: #333;
+        }
+
+        .header {
+            background-color: #e0f7fa;
+            color: #005668;
+            padding: 50px 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2.8em;
+            color: #005668;
+        }
+
+        .header p {
+            font-size: 1.3em;
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        /* Etiqueta MDR */
+        .mdr-badge {
+            background-color: #005668;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .catchy-phrase {
+            color: #e5007e;
+            /* Magenta ETB */
+            font-weight: bold;
+            font-size: 1.6em;
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            background-color: white;
+            padding: 35px;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .section h2 {
+            color: #008c99;
+            border-bottom: 3px solid #008c99;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            font-size: 1.8em;
+        }
+
+        /* --- TARJETAS DE DEFINICIONES --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .def-card {
+            padding: 25px;
+            border-radius: 10px;
+            background-color: #f8fdff;
+            border-left: 5px solid #008c99;
+            transition: transform 0.2s;
+        }
+
+        .def-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .def-card.accent {
+            border-left-color: #e5007e;
+            /* Magenta para conceptos clave */
+            background-color: #fff5f9;
+        }
+
+        /* Estilo especial para normativa */
+        .def-card.compliance {
+            border-left-color: #2c3e50;
+            /* Color oscuro serio */
+            background-color: #fcfcfc;
+        }
+
+        .def-card h3 {
+            color: #005668;
+            margin-top: 0;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .def-card h3 span {
+            font-size: 0.8em;
+            background: #eee;
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #555;
+        }
+
+        .def-card strong {
+            color: #e5007e;
+        }
+
+        /* --- PILLS --- */
+        .soc-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .pill {
+            background-color: #e6f7ff;
+            color: #005668;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.95em;
+            border: 1px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .pill:hover {
+            background-color: white;
+            border-color: #008c99;
+            color: #008c99;
+        }
+
+        /* --- VALUE PROPOSITION --- */
+        .value-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .value-card {
+            text-align: center;
+            padding: 25px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .value-card:hover {
+            border-color: #e5007e;
+            background-color: #fffbfd;
+        }
+
+        /* --- ACORDEÓN --- */
+        .accordion-item {
+            border: 1px solid #e0e0e0;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .accordion-header {
+            background-color: #008c99;
+            color: white;
+            padding: 20px 25px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .accordion-header:hover {
+            background-color: #007a85;
+        }
+
+        .accordion-content {
+            padding: 0 25px;
+            background-color: #fafafa;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-in-out;
+        }
+
+        .accordion-content ul {
+            list-style-type: none;
+            padding: 20px 0;
+            margin: 0;
+        }
+
+        .accordion-content li {
+            padding: 10px 0;
+            border-bottom: 1px dashed #ccc;
+            line-height: 1.5;
+        }
+
+        .accordion-content li:last-child {
+            border-bottom: none;
+        }
+
+        .tech-tag {
+            background-color: #333;
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            margin-right: 5px;
+            font-weight: bold;
+        }
+
+        .icon {
+            font-size: 1.5em;
+            transition: transform 0.3s;
+        }
+
+        .accordion-item.active .icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>🛡️ ETB SOC: Ciberseguridad Inteligente</h1>
+        <p>Más allá del monitoreo: Orquestación, Detección y Respuesta Técnica.</p>
+        <div class="catchy-phrase">
+            De la reacción a la PROACTIVIDAD: Aseguramos su continuidad.
+        </div>
+    </div>
+
+    <div class="container">
+
+        <div class="section">
+            <h2>🧠 El Cerebro del SOC: Inteligencia Centralizada</h2>
+            <p>La base de nuestra operación combina monitoreo masivo con automatización inteligente.</p>
+            <div class="grid-container">
+                <div class="def-card accent">
+                    <h3>SIEM <span>Detección</span></h3>
+                    <p><strong>Gestión de Eventos:</strong> Centralizamos logs de toda su infraestructura para
+                        identificar patrones de ataque en tiempo real y cumplimiento normativo.</p>
+                </div>
+                <div class="def-card accent">
+                    <h3>SOAR <span>Respuesta</span></h3>
+                    <p><strong>Orquestación y Automatización:</strong> Usamos "Playbooks" para responder a incidentes en
+                        segundos (bloqueos, aislamientos) sin intervención humana inicial.</p>
+                </div>
+                <div class="def-card accent">
+                    <h3>UEBA <span>Analítica</span></h3>
+                    <p><strong>Análisis de Comportamiento:</strong> Usamos Machine Learning para detectar lo que las
+                        reglas fijas no ven: usuarios comprometidos y amenazas internas anómalas.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🌐 Arquitectura de Defensa Extendida (XDR)</h2>
+            <p>No protegemos silos, protegemos todo el ecosistema. Implementamos una estrategia <strong>XDR (Extended
+                    Detection & Response)</strong> unificando:</p>
+
+            <div class="grid-container">
+                <div class="def-card">
+                    <h3>💻 EDR</h3>
+                    <p><strong>Endpoint Detection & Response:</strong> Vigilancia profunda en cada PC y servidor.
+                        Detectamos ransomware y virus antes de que se ejecuten.</p>
+                </div>
+                <div class="def-card">
+                    <h3>📡 NDR</h3>
+                    <p><strong>Network Detection & Response:</strong> Analizamos el tráfico de la red (Norte-Sur y
+                        Este-Oeste) para ver movimientos laterales de atacantes invisibles.</p>
+                </div>
+                <div class="def-card">
+                    <h3>☁️ Cloud & Identity</h3>
+                    <p>Integración con la nube y control de identidades para cerrar el círculo de seguridad extendida.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🛡️ Control Técnico (FIM & STM)</h2>
+            <p>La seguridad no es solo detectar hackers, es mantener la integridad de la configuración.</p>
+            <div class="soc-pills">
+                <div class="pill">
+                    <strong>FIM (Integridad de Archivos):</strong><br>
+                    Monitorizamos cambios no autorizados en archivos críticos. Esencial para auditorías.
+                </div>
+                <div class="pill">
+                    <strong>STM (Gestión Técnica):</strong><br>
+                    Administración de reglas, políticas de firewall y documentación técnica rigurosa.
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📜 Estándares y Cumplimiento</h2>
+            <p>Nuestro SOC habilita a su empresa para operar bajo las normativas más exigentes:</p>
+            <div class="grid-container">
+                <div class="def-card compliance">
+                    <h3>💳 PCI-DSS</h3>
+                    <p><strong>Payment Card Industry Data Security Standard:</strong> Estándar de seguridad obligatorio
+                        para empresas que procesan o almacenan datos de tarjetas de crédito. Nuestro FIM y SIEM ayudan a
+                        evitar fraudes y multas.</p>
+                </div>
+                <div class="def-card compliance">
+                    <h3>🏥 HIPAA</h3>
+                    <p><strong>Health Insurance Portability and Accountability Act:</strong> Ley (estándar global) para
+                        la protección de datos médicos. Aseguramos la confidencialidad de la información del paciente.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>✨ Beneficios Tangibles para el Negocio</h2>
+            <div class="value-grid">
+                <div class="value-card">
+                    <h3>Tranquilidad 24/7</h3>
+                    <p>Su cliente duerme tranquilo. Nosotros vigilamos, analizamos y respondemos.</p>
+                </div>
+                <div class="value-card">
+                    <h3>Cumplimiento (Compliance)</h3>
+                    <p>Garantizamos las auditorías de <strong>PCI-DSS</strong> e <strong>HIPAA</strong> mediante
+                        reportes y logs seguros.</p>
+                </div>
+                <div class="value-card">
+                    <h3>Reducción de Costos</h3>
+                    <p>Acceso a tecnología Enterprise (SOAR/UEBA) sin comprar licencias millonarias.</p>
+                </div>
+                <div class="value-card">
+                    <h3>Resiliencia</h3>
+                    <p>Con <strong>XDR</strong>, minimizamos el tiempo de inactividad ante un ataque.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📦 Niveles de Servicio Modular</h2>
+            <p>Adaptamos la tecnología al nivel de madurez de su cliente.</p>
+
+            <div class="accordion-item" onclick="toggleAccordion(this)">
+                <div class="accordion-header">
+                    Paquete PYME: SOC Esencial
+                    <span class="icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <ul>
+                        <li><span class="tech-tag">SIEM</span> Recolección de Logs y Correlación básica.</li>
+                        <li><span class="tech-tag">FIM</span> Monitoreo para cumplimiento de normativa local.</li>
+                        <li><span class="tech-tag">MDR</span> Respuesta guiada a incidentes comunes.</li>
+                        <li><strong>Ideal para:</strong> Cumplimiento normativo y visibilidad básica.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="accordion-item" onclick="toggleAccordion(this)">
+                <div class="accordion-header">
+                    Paquete Corporativo: SOC Proactivo
+                    <span class="icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <ul>
+                        <li><span class="tech-tag">XDR</span> Integración de <strong>EDR</strong> (Endpoint) y
+                            <strong>SIEM</strong> avanzado.</li>
+                        <li><span class="tech-tag">SOAR</span> Automatización de respuestas (bloqueo de IPs automático).
+                        </li>
+                        <li><span class="tech-tag">PCI/HIPAA</span> Soporte para reportes de cumplimiento avanzados.
+                        </li>
+                        <li><strong>Ideal para:</strong> Retail, Salud y Servicios Financieros básicos.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="accordion-item" onclick="toggleAccordion(this)">
+                <div class="accordion-header">
+                    Paquete Enterprise: SOC Elite & Governance
+                    <span class="icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <ul>
+                        <li><span class="tech-tag">FULL XDR</span> Correlación total: <strong>EDR + NDR +
+                                Cloud</strong>.</li>
+                        <li><span class="tech-tag">UEBA</span> Análisis de comportamiento con IA para amenazas internas.
+                        </li>
+                        <li><span class="tech-tag">Threat Hunting</span> Caza proactiva de amenazas (Humanos + IA).</li>
+                        <li><span class="tech-tag">Auditoría</span> Apoyo total en auditorías PCI-DSS / ISO 27001.</li>
+                        <li><strong>Ideal para:</strong> Banca, Gobierno y Operaciones Críticas.</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function toggleAccordion(item) {
+            const allItems = document.querySelectorAll('.accordion-item');
+            allItems.forEach(i => {
+                if (i !== item && i.classList.contains('active')) {
+                    i.classList.remove('active');
+                    i.querySelector('.accordion-content').style.maxHeight = 0;
+                }
+            });
+
+            const content = item.querySelector('.accordion-content');
+            if (item.classList.contains('active')) {
+                item.classList.remove('active');
+                content.style.maxHeight = 0;
+            } else {
+                item.classList.add('active');
+                content.style.maxHeight = content.scrollHeight + "px";
+            }
+        }
+    </script>
+
+</body>
+
+</html>

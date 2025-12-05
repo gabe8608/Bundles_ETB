@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOC CSIRT O4IT</title>
+    <!-- Incluir Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Incluir Data Labels Plugin para barras -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <style>
+        /* Variables de Color O4IT */
+        :root {
+            --o4it-blue: #0033A0;
+            --o4it-light: #009CDE;
+            --o4it-gray: #f4f4f4;
+            --text-dark: #333;
+            --color-critical: #D9534F;
+            /* Rojo para Crítico */
+            --color-high: #F0AD4E;
+            /* Naranja para Alto */
+            --color-medium: #5BC0DE;
+            /* Azul claro para Medio */
+            --color-low: #5CB85C;
+            /* Verde para Bajo */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--o4it-gray);
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        header {
+            border-bottom: 3px solid var(--o4it-light);
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--o4it-blue);
+            margin: 0;
+            font-size: 2.5em;
+        }
+
+        h3 {
+            color: var(--o4it-light);
+            margin-top: 5px;
+            font-size: 1.2em;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        /* Controles de Entrada */
+        .controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            background: #eef5ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 200px;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--o4it-blue);
+        }
+
+        select {
+            padding: 10px;
+            border: 2px solid var(--o4it-light);
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: white;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--o4it-blue);
+        }
+
+        /* Grid de Gráficas */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* KPIs Principales - Ajustado para dos elementos principales */
+        .kpi-card {
+            grid-column: span 3;
+            display: flex;
+            justify-content: space-evenly;
+            /* Usar space-evenly para mejor distribución con 2 elementos */
+            background: linear-gradient(90deg, var(--o4it-blue) 0%, var(--o4it-light) 100%);
+            color: white;
+            padding: 30px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .kpi-item {
+            text-align: center;
+            /* Aplicar borde solo al primero para separar */
+            padding: 0 30px;
+        }
+
+        .kpi-card .kpi-item:first-child {
+            border-right: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .kpi-card .kpi-item:last-child {
+            border-right: none;
+        }
+
+
+        .kpi-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .kpi-label {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        /* Estilos para la Tabla de Características - Mantiene el span de 3 columnas para ser grande */
+        #caracteristicas-section {
+            grid-column: span 3;
+            padding: 20px;
+            margin-bottom: 10px;
+            border: 2px solid var(--o4it-light);
+        }
+
+        #caracteristicas-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 15px;
+        }
+
+        #caracteristicas-table th,
+        #caracteristicas-table td {
+            text-align: left;
+            padding: 14px;
+            border-bottom: 1px solid #eee;
+        }
+
+        #caracteristicas-table th {
+            background-color: var(--o4it-blue);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        #caracteristicas-table th:first-child {
+            border-top-left-radius: 8px;
+        }
+
+        #caracteristicas-table th:last-child {
+            border-top-right-radius: 8px;
+        }
+
+
+        #caracteristicas-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        #caracteristicas-table tr:last-child td {
+            border-bottom: none;
+        }
+
+
+        /* Media Queries para Responsividad */
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            #caracteristicas-section {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            #caracteristicas-section {
+                grid-column: span 1;
+            }
+
+            .kpi-card {
+                flex-direction: column;
+                gap: 20px;
+                padding: 20px 10px;
+            }
+
+            .kpi-item {
+                border-right: none !important;
+                /* Deshabilitar borde vertical en móvil */
+                border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+                padding-bottom: 10px;
+            }
+
+            .kpi-item:last-child {
+                border-bottom: none;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>SOC CSIRT O4IT</h1>
+            <h3>Propuesta de Ciberseguridad a la Medida</h3>
+        </header>
+
+        <!-- Controles de Selección -->
+        <div class="controls">
+            <div class="input-group">
+                <label for="segmento">Seleccionar Modelo de Servicio:</label>
+                <select id="segmento" onchange="updateDashboard()">
+                    <option value="pyme">Modelo 1: PYME (Esencial)</option>
+                    <option value="mediana">Modelo 2: MEDIANA (Avanzado)</option>
+                    <option value="grande">Modelo 3: GRANDE (Corporativo)</option>
+                </select>
+            </div>
+            <!-- Se mantiene el plazo de contrato aunque no se usa en el cálculo total, por si es relevante en otro contexto -->
+            <div class="input-group">
+                <label for="meses">Plazo de Contrato (Meses):</label>
+                <select id="meses" onchange="updateDashboard()">
+                    <option value="12">12 Meses</option>
+                    <option value="24">24 Meses</option>
+                    <option value="36">36 Meses</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- KPIs Principales - Solo se muestra Mensual y Monitoreo -->
+        <div class="card kpi-card">
+            <div class="kpi-item">
+                <div class="kpi-value" id="totalMensual"></div>
+                <div class="kpi-label">Valor Mensual (USD)</div>
+            </div>
+            <!-- REMOVIDO: Valor Total del Contrato -->
+            <div class="kpi-item">
+                <div class="kpi-value" id="monitoreo">24x7x365</div>
+                <div class="kpi-label">Monitoreo y Respuesta</div>
+            </div>
+        </div>
+
+        <!-- Grid de Gráficas y Tabla -->
+        <div class="dashboard-grid">
+
+            <!-- Columna 1: Alcance Estratégico -->
+            <div class="card">
+                <h3>Alcance Estratégico del Servicio</h3>
+                <canvas id="radarChart"></canvas>
+                <p style="font-size: 0.8em; margin-top: 15px; text-align: center; color: var(--text-dark);">
+                    Retención: Logs 60 días online / 90 días offline para todos los modelos.
+                </p>
+            </div>
+
+            <!-- Columna 2: Capacidad del SOC -->
+            <div class="card">
+                <h3>Capacidad de Monitoreo (Fuentes/Agentes)</h3>
+                <canvas id="barChart"></canvas>
+                <p style="font-size: 0.8em; margin-top: 15px; text-align: center; color: var(--text-dark);">
+                    Fuentes de Información: Logs de servidores, firewall, etc.
+                    Agentes Avanzados (FIM/STM) Activos monitoreados con integridad de archivos y transacciones.
+                </p>
+            </div>
+
+            <!-- Columna 3: Distribución de Severidad (Nueva Gráfica Dinámica) -->
+            <div class="card">
+                <h3>Distribución de Severidad de Incidentes</h3>
+                <canvas id="doughnutChart"></canvas>
+                <p style="font-size: 0.8em; margin-top: 15px; text-align: center; color: var(--text-dark);">
+                    Distribución promedio simulada de incidentes detectados en el mes.
+                </p>
+            </div>
+
+            <!-- Fila Completa para Características del Modelo -->
+            <div class="card" id="caracteristicas-section">
+                <h3 id="caracteristicas-title" style="text-align: left; color: var(--o4it-blue);">Características del
+                    Modelo Seleccionado</h3>
+                <table id="caracteristicas-table">
+                    <thead>
+                        <tr>
+                            <th>Servicio</th>
+                            <th>Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody id="caracteristicas-body">
+                    </tbody>
+                </table>
+            </div>
+
+
+        </div>
+    </div>
+
+    <script>
+        // Registrar el plugin de datalabels globalmente
+        Chart.register(ChartDataLabels);
+
+        // --- DATOS BASE (Valores extraídos del proyecto original, mejorados con métricas) ---
+        const dataModel = {
+            pyme: {
+                price: 2452.15,
+                sources: 10,
+                agents: 10,
+                features: [80, 70, 70, 60, 90], // SIEM, NOC, Threat Intel, SOAR, Alerting (Max 100)
+                incidentDistribution: [5, 15, 40, 40], // Crit, High, Med, Low
+                characteristics: [
+                    ["Foco Principal", "Detección y Prevención Básica."],
+                    ["Colección de Logs (SIEM)", "Hasta 10 fuentes (Firewall, DNS, Servers)."],
+                    ["Agentes Avanzados (FIM/STM)", "Hasta 10 puntos finales."],
+                    ["Monitoreo", "Seguridad, NOC, SSL (24x7x365)."],
+                    ["Respuesta a Incidentes", "Uso de Playbooks predefinidos."],
+                    ["Servicios Adicionales", "Reportes Técnicos y Ejecutivos Mensuales."],
+                ]
+            },
+            mediana: {
+                price: 3400.22,
+                sources: 20,
+                agents: 20,
+                features: [90, 85, 80, 85, 95],
+                incidentDistribution: [10, 20, 35, 35],
+                characteristics: [
+                    ["Foco Principal", "Protección Proactiva y Gestión de Vulnerabilidades."],
+                    ["Colección de Logs (SIEM)", "Hasta 20 fuentes (Mayor ingesta de datos)."],
+                    ["Agentes Avanzados (FIM/STM)", "Hasta 20 puntos finales."],
+                    ["Monitoreo", "Seguridad, NOC, SSL (24x7x365)."],
+                    ["Respuesta a Incidentes", "Respuesta Avanzada y Gestión de Amenazas (Threat Hunting)."],
+                    ["Servicios Adicionales", "Análisis de Vulnerabilidades (Scaneo periódico)."],
+                ]
+            },
+            grande: {
+                price: 5525.44,
+                sources: 50,
+                agents: 50,
+                features: [100, 100, 95, 100, 100],
+                incidentDistribution: [15, 30, 30, 25],
+                characteristics: [
+                    ["Foco Principal", "Ciber-Resiliencia, Cumplimiento y Automatización."],
+                    ["Colección de Logs (SIEM)", "Hasta 50 fuentes (Cobertura completa de la infraestructura)."],
+                    ["Agentes Avanzados (FIM/STM)", "Hasta 50 puntos finales."],
+                    ["Monitoreo", "Seguridad, NOC, SSL (24x7x365) + Componente de CISO as a Service."],
+                    ["Respuesta a Incidentes", "Orquestación y Automatización (SOAR) completa. CSIRT Dedicado."],
+                    ["Servicios Adicionales", "Inteligencia de Amenazas Premium y Análisis Forense a solicitud."],
+                ]
+            }
+        };
+
+        // Variables globales de las gráficas
+        let barChartInstance = null;
+        let radarChartInstance = null;
+        let doughnutChartInstance = null;
+
+        // Función de Formato Número (sin símbolo, con "USD" manual)
+        const numberFormatter = new Intl.NumberFormat('es-CO', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        });
+
+        // Colores O4IT y severidad (extraídos de CSS para JS)
+        const o4itColors = {
+            blue: '#0033A0',
+            light: '#009CDE',
+            darkText: '#333',
+            critical: '#D9534F',
+            high: '#F0AD4E',
+            medium: '#5BC0DE',
+            low: '#5CB85C'
+        };
+
+        // --- LÓGICA DE ACTUALIZACIÓN ---
+        function updateDashboard() {
+            const segmento = document.getElementById('segmento').value;
+            // Aunque se mantiene el select de meses, no se usa para el cálculo del total de contrato
+            // const meses = parseInt(document.getElementById('meses').value) || 12; 
+
+            const model = dataModel[segmento];
+            const mensualTotal = model.price;
+            const segmentLabel = document.getElementById('segmento').options[document.getElementById('segmento').selectedIndex].text;
+
+
+            // Actualizar KPIs Texto
+            document.getElementById('totalMensual').innerText = numberFormatter.format(mensualTotal) + ' USD';
+            // REMOVIDO: document.getElementById('totalContrato').innerText = numberFormatter.format(contratoTotal) + ' USD';
+
+            // Actualizar Tabla de Características
+            updateCharacteristicsTable(model.characteristics, segmentLabel);
+
+            // Actualizar Gráficas
+            updateCharts(model.sources, model.agents, model.features, model.incidentDistribution, segmentLabel);
+        }
+
+        function updateCharacteristicsTable(characteristics, title) {
+            const tableBody = document.getElementById('caracteristicas-body');
+            document.getElementById('caracteristicas-title').innerText = `Características del ${title}`;
+            tableBody.innerHTML = ''; // Limpiar contenido anterior
+
+            characteristics.forEach(([service, detail]) => {
+                const row = tableBody.insertRow();
+                const cell1 = row.insertCell(0);
+                const cell2 = row.insertCell(1);
+                cell1.innerHTML = `<strong>${service}</strong>`;
+                cell2.textContent = detail;
+            });
+        }
+
+        function updateCharts(sources, agents, features, incidentDistribution, segmentLabel) {
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+            const ctxRadar = document.getElementById('radarChart').getContext('2d');
+            const ctxDoughnut = document.getElementById('doughnutChart').getContext('2d');
+
+            // 1. Gráfica de Barras (Capacidades)
+            if (barChartInstance) barChartInstance.destroy();
+
+            barChartInstance = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['Fuentes de Información', 'Agentes Avanzados (FIM/STM)'],
+                    datasets: [{
+                        label: segmentLabel,
+                        data: [sources, agents],
+                        backgroundColor: [o4itColors.blue, o4itColors.light],
+                        borderRadius: 6,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 60, // Límite visible
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                stepSize: 10
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: false
+                        },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            color: o4itColors.darkText, // Usar variable JS para color
+                            font: {
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Gráfica de Radar (Alcance de Servicio)
+            if (radarChartInstance) radarChartInstance.destroy();
+
+            radarChartInstance = new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: [
+                        'Colección y Correlación (SIEM)',
+                        'Monitoreo Disponibilidad (NOC)',
+                        'Inteligencia de Amenazas Local',
+                        'Orquestación y Automatización (SOAR)',
+                        'Alertamiento Inmediato'
+                    ],
+                    datasets: [{
+                        label: segmentLabel,
+                        data: features,
+                        fill: true,
+                        backgroundColor: 'rgba(0, 51, 160, 0.2)',
+                        borderColor: o4itColors.blue,
+                        pointBackgroundColor: o4itColors.light,
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: o4itColors.blue
+                    }]
+                },
+                options: {
+                    animation: {
+                        duration: 1000
+                    },
+                    elements: {
+                        line: {
+                            borderWidth: 3
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100,
+                            ticks: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                boxWidth: 10
+                            }
+                        },
+                        datalabels: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // 3. Gráfica de Rosquilla (Distribución de Incidentes)
+            if (doughnutChartInstance) doughnutChartInstance.destroy();
+
+            doughnutChartInstance = new Chart(ctxDoughnut, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Crítico', 'Alto', 'Medio', 'Bajo'],
+                    datasets: [{
+                        data: incidentDistribution, // [Crit, High, Med, Low]
+                        backgroundColor: [
+                            o4itColors.critical,
+                            o4itColors.high,
+                            o4itColors.medium,
+                            o4itColors.low
+                        ],
+                        hoverOffset: 15,
+                        borderColor: 'white',
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    animation: {
+                        animateRotate: true,
+                        animateScale: true
+                    },
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                boxWidth: 12,
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    return `${label}: ${value}%`;
+                                }
+                            }
+                        },
+                        datalabels: {
+                            formatter: (value, ctx) => {
+                                // Solo muestra el porcentaje si es significativo
+                                return value > 5 ? `${value}%` : '';
+                            },
+                            color: '#fff',
+                            textShadowColor: 'rgba(0,0,0,0.5)',
+                            textShadowBlur: 4,
+                        }
+                    }
+                }
+            });
+        }
+
+        // Inicializar al cargar
+        window.onload = () => {
+            // Iniciar la actualización para mostrar el estado inicial
+            updateDashboard();
+        };
+    </script>
+
+</body>
+
+</html>

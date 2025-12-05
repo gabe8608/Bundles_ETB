@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Estratégico Ciberseguridad ETB - Presidencia</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --etb-blue: #004B93;
+            /* Azul primario */
+            --etb-orange: #E35205;
+            /* Naranja de impacto */
+            --etb-cyan: #00A9E0;
+            /* Cyan de acento */
+            --text-main: #333333;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            background-color: #f0f2f5;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- SIDEBAR NAV (Desktop) --- */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(160deg, var(--etb-blue) 0%, #003366 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand span {
+            color: var(--etb-orange);
+        }
+
+        .nav-item {
+            padding: 15px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+            font-size: 15px;
+            opacity: 0.8;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            opacity: 1;
+            font-weight: 700;
+            border-left: 5px solid var(--etb-orange);
+            transform: translateX(5px);
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .header {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--etb-orange);
+        }
+
+        .header h1 {
+            color: var(--etb-blue);
+            margin: 0;
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- SECTIONS (SLIDES) --- */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- CARDS & GRIDS (Impacto Visual) --- */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            border-top: 5px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+        }
+
+        .metric-big {
+            font-size: 42px;
+            font-weight: 900;
+            color: var(--etb-orange);
+        }
+
+        .metric-label {
+            font-size: 14px;
+            color: #777;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        /* Estilos específicos para las cards de proveedores */
+        #vendors .card:nth-child(1) {
+            border-top-color: #D32F2F;
+        }
+
+        #vendors .card:nth-child(2) {
+            border-top-color: #C02F2F;
+        }
+
+        #vendors .card:nth-child(3) {
+            border-top-color: #7B1FA2;
+        }
+
+        #vendors .card:nth-child(4) {
+            border-top-color: var(--etb-blue);
+        }
+
+        .vendor-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        /* --- CHART SPECIFIC STYLING --- */
+        #chartSpendContainer {
+            height: 350px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        /* --- RESPONSIVENESS (MOBILE STYLES) --- */
+        @media (max-width: 768px) {
+
+            /* GLOBAL LAYOUT */
+            body {
+                flex-direction: column;
+                height: auto;
+                overflow-y: auto;
+            }
+
+            .main {
+                padding: 15px;
+            }
+
+            /* 1. SIDEBAR: Conviértelo en menú superior */
+            .sidebar {
+                width: 100%;
+                height: auto;
+                padding: 10px 0;
+                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: flex-start;
+                gap: 5px;
+                position: sticky;
+                top: 0;
+            }
+
+            .brand {
+                display: none;
+            }
+
+            .nav-item {
+                flex-basis: 48%;
+                padding: 8px;
+                text-align: center;
+                margin-bottom: 5px;
+                border-left: none !important;
+                border-bottom: 3px solid transparent;
+                font-size: 12px;
+                transform: none;
+            }
+
+            .nav-item.active {
+                border-bottom: 3px solid var(--etb-orange) !important;
+                border-left: none !important;
+                background-color: rgba(255, 255, 255, 0.15);
+                font-weight: 700;
+            }
+
+            /* 2. GRIDS: Apilamiento */
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            /* 3. CARDS Y TEXTO */
+            .card {
+                padding: 18px;
+                border-radius: 12px;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .metric-big {
+                font-size: 32px;
+            }
+
+            .metric-label {
+                font-size: 12px;
+            }
+
+            /* Ajuste para la tarjeta de premisa estratégica */
+            #home .card:nth-child(4) {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            #home .card:nth-child(4)>div {
+                flex: none;
+                width: 100%;
+            }
+
+            #home .card:nth-child(4) .metric-big {
+                margin-top: 10px;
+                width: 100%;
+                text-align: left;
+            }
+
+            /* Ajuste de la tabla en Matriz de Proveedores */
+            #vendors table {
+                font-size: 12px;
+            }
+
+            #vendors td:first-child {
+                width: 45%;
+                font-weight: 600;
+            }
+
+            /* Ajuste de altura para gráfica de Presupuesto */
+            #chartSpendContainer {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="brand">ETB <span>SEGURO</span></div>
+        <div class="nav-item active" onclick="showSection('home')">1. Contexto</div>
+        <div class="nav-item" onclick="showSection('market')">2. Amenazas</div>
+        <div class="nav-item" onclick="showSection('vendors')">3. Proveedores</div>
+        <div class="nav-item" onclick="showSection('demand')">4. Demanda</div>
+        <div class="nav-item" onclick="showSection('strategy')">5. Estrategia</div>
+        <div class="nav-item" onclick="showSection('sources')">6. Fuentes</div>
+    </div>
+
+    <div class="main">
+
+        <div id="home" class="section active">
+            <div class="header">
+                <h1>Investigación de Mercado: Ciberseguridad 2025</h1>
+                <p>Estrategia fundamentada en triangulación de datos (Mordor, CrowdStrike, Data CCE 2025).</p>
+            </div>
+
+            <div class="grid-3">
+                <div class="card" style="border-top: 5px solid #D32F2F;">
+                    <h3>🚨 CrowdStrike (Amenazas Globales)</h3>
+                    <p>Tendencias impulsadas por el adversario (2025 Global Threat Report):</p>
+                    <ul>
+                        <li>El uso de GenAI se acelera como "multiplicador de fuerza" para ataques.</li>
+                        <li>Adversarios más "Empresariales" (eCrime) y enfocados en objetivos de alto valor.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-top: 5px solid var(--etb-orange);">
+                    <h3>📊 Mordor Intelligence (Mercado Colombia)</h3>
+                    <p>Contexto de mercado específico para Colombia (2025-2030):</p>
+                    <ul>
+                        <li>Proyecciones detalladas de Tamaño de Mercado y CAGR para el país.</li>
+                        <li>Análisis por tipo de servicio (Hardware/Software) y vertical (Gobierno, Finanzas).</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-top: 5px solid var(--etb-blue);">
+                    <h3>🏛️ Data CCE 2025 (Regulación Local)</h3>
+                    <p>Realidad Colombia/Gobierno:</p>
+                    <ul>
+                        <li>Foco en la alta demanda del sector público y cumplimiento regulatorio.</li>
+                        <li>Soberanía de Datos y protección de información crítica (Ley 1581).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card"
+                style="margin-top: 25px; display: flex; align-items: center; gap: 20px; border-top: 5px solid #333;">
+                <div style="flex: 1;">
+                    <h2 style="color: var(--etb-blue); font-weight: 700;">La Premisa Estratégica</h2>
+                    <p>El mercado exige protección contra ataques sofisticados y de rápida evolución (GenAI, eCrime)
+                        mediante servicios gestionados, priorizando la detección y respuesta (EDR/MDR). La capacidad
+                        de ETB radica en orquestar esta defensa.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="market" class="section">
+            <div class="header">
+                <h1>Top Amenazas que Impulsan la Compra</h1>
+                <p>Análisis de vectores de ataque críticos para 2025 y su impacto en la inversión.</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Vectores de Ataque Críticos (LatAm)</h3>
+                    <canvas id="chartThreats"></canvas>
+                    <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                        *Datos ponderados por frecuencia e impacto financiero, basados en reportes de inteligencia de
+                        amenazas.
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Detalle Técnico de Amenazas</h3>
+                    <ul style="font-size: 14px; line-height: 1.6;">
+                        <li>Secuestro de Datos (Ransomware): La amenaza #1 para la continuidad operativa. Impulsa la
+                            venta de EDR y Backups.</li>
+                        <li>Fuerza Bruta (IA): La IA permite probar millones de contraseñas en segundos. Requiere
+                            Identity Protection (MFA).</li>
+                        <li>Spoofing & Phishing: Suplantación de identidad para acceso inicial. Requiere Email Security.
+                        </li>
+                        <li>XSS (Cross-Site Scripting): Inyección de código en webs corporativas. Impulsa la venta de
+                            WAF y Cloud Security.</li>
+                        <li>Malware Avanzado: Software malicioso polimórfico indetectable por antivirus tradicional.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 25px;">
+                <h3>Distribución del Presupuesto de Defensa</h3>
+                <p>El dinero se mueve de la protección perimetral estática a la detección proactiva.</p>
+                <div id="chartSpendContainer">
+                    <canvas id="chartSpend"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div id="vendors" class="section">
+            <div class="header">
+                <h1>Soluciones ETB frente a las Amenazas</h1>
+                <p>Mapa de capacidades técnicas desplegadas en nuestro SOC.</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="vendor-title" style="color: #D32F2F;">CrowdStrike (Endpoint)</div>
+                    <p>Neutraliza: Ransomware, Malware y Fuerza Bruta.</p>
+                    <table style="font-size: 12px;">
+                        <tr>
+                            <td>Falcon Prevent: </td>
+
+                            <td>Bloqueo de Malware y Ransomware con IA.</td>
+                        </tr>
+                        <tr>
+                            <td>Falcon Identity:</td>
+
+                            <td>Detecta ataques de fuerza bruta en tiempo real.</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="card">
+                    <div class="vendor-title" style="color: #C02F2F;">Fortinet (Red)</div>
+                    <p>Neutraliza: Spoofing, Intrusiones de Red.</p>
+                    <table style="font-size: 12px;">
+                        <tr>
+                            <td>FortiGate NGFW:</td>
+
+                            <td>IPS profundo para bloquear exploits.</td>
+                        </tr>
+                        <tr>
+                            <td>FortiMail:</td>
+                            <td>Anti-Spoofing y Anti-Phishing avanzado.</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="card">
+                    <div class="vendor-title" style="color: #12b1c9;">O4IT (Cloud & Web)</div>
+                    <p>Neutraliza: XSS, Inyecciones Web y Brechas Cloud.</p>
+                    <table style="font-size: 12px;">
+                        <tr>
+                            <td>Cloud WAF:</td>
+
+
+                            <td>Protección específica contra XSS y SQLi.</td>
+                        </tr>
+                        <tr>
+                            <td>Ethical Hacking:</td>
+
+
+                            <td>Simulación de ataques para encontrar brechas.</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="card">
+                    <div class="vendor-title" style="color: var(--etb-blue);">DigiSOC (Operación)</div>
+                    <p>Neutraliza: Tiempo de permanencia del atacante.</p>
+                    <table style="font-size: 12px;">
+                        <tr>
+                            <td>MDR 24/7:</td>
+
+
+                            <td>Correlación de alertas de todos los vectores.</td>
+                        </tr>
+                        <tr>
+                            <td>Threat Intel:</td>
+
+
+                            <td>Anticipación de campañas de ataque locales.</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="demand" class="section">
+            <div class="header">
+                <h1>Análisis de Demanda y Segmentación:</h1>
+
+                <p>Solicitudes de producto más frecuentes por vertical económica.</p>
+            </div>
+
+            <div class="card">
+                <canvas id="chartDemand" height="100"></canvas>
+            </div>
+
+            <div class="grid-3" style="margin-top: 25px;">
+                <div class="card">
+                    <h3 style="color: #777;">🏢 PYMES</h3>
+                    <p>Top Amenaza: Ransomware masivo.</p>
+                    <p>Producto Solicitado:</p>
+                    <ul>
+                        <li>"Seguridad perimetral básica" (FW Fortinet).</li>
+                        <li>Protección Endpoint ligera.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3 style="color: #777;">🏭 Sector Financiero</h3>
+                    <p>Top Amenaza: Fraude, Spoofing, Fuerza Bruta.</p>
+                    <p>Producto Solicitado:</p>
+                    <ul>
+                        <li>Detección de Identidad (CrowdStrike).</li>
+                        <li>SOC Bancario (DigiSOC).</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3 style="color: #777;">🏛️ Gobierno</h3>
+                    <p>Top Amenaza: Fuga de Datos y XSS.</p>
+                    <p>Producto Solicitado:</p>
+                    <ul>
+                        <li>Protección Web/Datos (O4IT).</li>
+                        <li>Soberanía de Datos.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="strategy" class="section">
+            <div class="header">
+                <h1>Decisión Estratégica: Cobertura Total</h1>
+                <p>Visualización de la cobertura del portafolio ETB frente a las amenazas.</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="card" style="display: flex; justify-content: center; align-items: center;">
+                    <canvas id="chartRadar"></canvas>
+                </div>
+                <div class="card">
+                    <h3>Conclusión Ejecutiva</h3>
+                    <p>La integración de nuestros 4 aliados nos permite cubrir todo el ciclo de ataque ("Kill Chain"):
+                    </p>
+                    <ol style="line-height: 1.8;">
+                        <li>Prevención: Fortinet bloquea el acceso inicial (Spoofing) .</li>
+                        <li>Detección: CrowdStrike identifica Malware y Fuerza Bruta (IA).</li>
+                        <li>Aplicación: O4IT mitiga vulnerabilidades de seguridad web (XSS).</li>
+                        <li>Respuesta: DigiSOC orquesta fase de la respuesta a incidentes(la contención).</li>
+                    </ol>
+                    <div class="alert-box">
+                        Oportunidad: Empaquetar soluciones "Anti-Ransomware" para PYMES y "Protección de Datos
+                        Ciudadanos" para Gobierno.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="sources" class="section">
+            <div class="header">
+                <h1>6. Fuentes de Información y Metodología</h1>
+                <p>Fuentes primarias y secundarias utilizadas para la triangulación de datos del mercado
+                    Ciberseguridad/SOC.</p>
+            </div>
+
+            <div class="source-item">
+                <h4><a href="https://www.crowdstrike.com" target="_blank"
+                        style="color: var(--etb-blue); text-decoration: none; font-weight: 700;">CrowdStrike 2025 Global
+                        Threat Report</a></h4>
+                <p>Fuente primaria para el análisis cualitativo de tendencias de amenazas (uso de GenAI por adversarios,
+                    aumento de eCrime) e indicadores de impacto en la decisión de compra. (Fuente consultada:
+                    `www.crowdstrike.com`)</p>
+            </div>
+            <div class="source-item">
+                <h4><a href="https://www.mordorintelligence.com" target="_blank"
+                        style="color: var(--etb-blue); text-decoration: none; font-weight: 700;">COLOMBIA CYBERSECURITY
+                        MARKET (2025-2030) - Mordor Intelligence</a></h4>
+                <p>Datos cuantitativos para la proyección del tamaño del mercado de Ciberseguridad en Colombia y la
+                    Tasa de Crecimiento Anual Compuesta (CAGR) para el periodo 2025-2030. (Fuente consultada:
+                    `www.mordorintelligence.com`)</p>
+            </div>
+
+
+        </div>
+
+    </div>
+
+    <script>
+        // --- REGISTRO DEL PLUGIN DATALABELS ---
+        Chart.register(ChartDataLabels);
+
+        // --- NAVIGATION LOGIC ---
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            // Render charts on demand
+            if (id === 'market') renderMarketCharts();
+            if (id === 'demand') renderDemandChart();
+            if (id === 'strategy') renderRadarChart();
+        }
+
+        // --- CHART CONFIGURATIONS ---
+        Chart.defaults.font.family = "'Roboto', sans-serif";
+        Chart.defaults.color = '#555';
+
+        let marketChartsRendered = false;
+        function renderMarketCharts() {
+            if (marketChartsRendered) return;
+            marketChartsRendered = true;
+
+            // CHART 1: TOP AMENAZAS (Horizontal Bar) - Muestra el porcentaje/score
+            new Chart(document.getElementById('chartThreats'), {
+                type: 'bar',
+                data: {
+                    labels: [
+                        'Secuestro de Datos (Ransomware)',
+                        'Malware & Spyware',
+                        'Spoofing & Phishing',
+                        'Fuerza Bruta (IA Powered)',
+                        'Ataques Web (XSS/Injection)'
+                    ],
+                    datasets: [{
+                        label: 'Impacto en decisión de compra (Score 0-100)',
+                        data: [95, 85, 80, 75, 65],
+                        backgroundColor: [
+                            '#D32F2F',
+                            '#E35205',
+                            '#E35205',
+                            '#004B93',
+                            '#00A9E0'
+                        ],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'end',
+                            offset: 4,
+                            formatter: (value) => value + '%', // Muestra el valor como porcentaje
+                            color: '#333',
+                            font: { weight: 'bold', size: 13 }
+                        }
+                    },
+                    scales: { x: { beginAtZero: true, max: 100 } }
+                }
+            });
+
+            // CHART 2: DISTRIBUCIÓN PRESUPUESTO (Doughnut) - Muestra el porcentaje dentro
+            new Chart(document.getElementById('chartSpend'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Prevención (Hardware/FW)', 'Detección & Respuesta (SOC/EDR)', 'Protección Datos/Cloud'],
+                    datasets: [{
+                        data: [35, 45, 20],
+                        backgroundColor: ['#bdc3c7', '#004B93', '#E35205'],
+                        borderWidth: 2,
+                        borderColor: '#f0f2f5'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                boxWidth: 20,
+                                padding: 20,
+                                font: { size: 14 }
+                            }
+                        },
+                        tooltip: {
+                            padding: 12,
+                            titleFont: { weight: 'bold', size: 14 }
+                        },
+                        datalabels: {
+                            formatter: (value) => value + '%',
+                            color: 'white',
+                            font: { weight: 'bold', size: 14 }
+                        }
+                    }
+                }
+            });
+        }
+
+        let demandChartRendered = false;
+        function renderDemandChart() {
+            if (demandChartRendered) return;
+            demandChartRendered = true;
+
+            // CHART 3: DEMANDA POR SECTOR (Stacked Bar) - Muestra el score dentro del segmento
+            new Chart(document.getElementById('chartDemand'), {
+                type: 'bar',
+                data: {
+                    labels: ['PYME', 'Mediana Empresa', 'Gran Empresa / Gobierno'],
+                    datasets: [
+                        {
+                            label: 'Soluciones Anti-Spoofing/FW (Fortinet)',
+                            data: [70, 50, 30],
+                            backgroundColor: '#C02F2F'
+                        },
+                        {
+                            label: 'Anti-Malware/Ransomware (CrowdStrike)',
+                            data: [50, 80, 90],
+                            backgroundColor: '#D32F2F'
+                        },
+                        {
+                            label: 'Protección Web/XSS (O4IT)',
+                            data: [10, 40, 75],
+                            backgroundColor: '#7B1FA2'
+                        },
+                        {
+                            label: 'Defensa Fuerza Bruta/SOC (DigiSOC)',
+                            data: [5, 60, 95],
+                            backgroundColor: '#004B93'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: { x: { stacked: true }, y: { stacked: true } },
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        datalabels: {
+                            color: 'white',
+                            formatter: (value) => value > 0 ? value : '', // Muestra el score solo si es mayor a 0
+                            font: { weight: 'bold', size: 10 }
+                        }
+                    }
+                }
+            });
+        }
+
+        let radarChartRendered = false;
+        function renderRadarChart() {
+            if (radarChartRendered) return;
+            radarChartRendered = true;
+
+            new Chart(document.getElementById('chartRadar'), {
+                type: 'radar',
+                data: {
+                    labels: ['Ransomware', 'Spoofing', 'Fuerza Bruta (IA)', 'XSS/Web', 'Fuga de Datos'],
+                    datasets: [{
+                        label: 'Nivel de Cobertura ETB',
+                        data: [95, 90, 85, 80, 88],
+                        fill: true,
+                        backgroundColor: 'rgba(227, 82, 5, 0.2)',
+                        borderColor: '#E35205',
+                        pointBackgroundColor: '#004B93'
+                    }]
+                },
+                options: {
+                    plugins: {
+                        datalabels: { display: false } // No datalabels en el radar chart
+                    },
+                    scales: {
+                        r: {
+                            suggestedMin: 0,
+                            suggestedMax: 100,
+                            pointLabels: {
+                                font: { size: 14, weight: 'bold' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initial call to show the first section (Home)
+        document.addEventListener('DOMContentLoaded', () => {
+            showSection('home');
+        });
+
+    </script>
+
+</body>
+
+</html>
